@@ -36,7 +36,6 @@
   applyTheme(saved);
 
   function flyPlaneAndSwitch(newTheme) {
-    // Если уже летит — не запускаем второй
     if (document.getElementById('themePlane')) return;
 
     const plane = document.createElement('div');
@@ -45,7 +44,6 @@
     plane.innerHTML = '✈';
     document.body.appendChild(plane);
 
-    // Определяем, куда летим (слева направо или справа налево)
     const fromLeft = Math.random() > 0.5;
     plane.style.left = fromLeft ? '-15vw' : '115vw';
     plane.style.top = (20 + Math.random() * 40) + 'vh';
@@ -56,9 +54,7 @@
       plane.style.transform = fromLeft ? 'rotate(-8deg)' : 'rotate(188deg)';
     });
 
-    // Меняем тему в середине полёта
     setTimeout(() => applyTheme(newTheme), 650);
-
     setTimeout(() => plane.remove(), 1600);
   }
 
@@ -126,8 +122,7 @@
     upBtn.classList.toggle('show', window.scrollY > 400);
   }, { passive: true });
 
-  // ==================== КЛИК ПО САМОЛЁТИКУ В HERO (только index) ====================
-  // (если на странице есть .hero — добавим параллакс)
+  // ==================== ПАРАЛЛАКС HERO ====================
   const hero = document.querySelector('.hero');
   if (hero) {
     window.addEventListener('mousemove', (e) => {
@@ -138,8 +133,7 @@
     });
   }
 
-  // ==================== «ПЕЧАТНАЯ МАШИНКА» ДЛЯ ПОДЗАГОЛОВКА HERO ====================
-  // (только если на странице есть hero и это главная)
+  // ==================== ПЕЧАТНАЯ МАШИНКА В HERO ====================
   if (hero && path === 'index.html') {
     const p = hero.querySelector('.hero-content p');
     if (p && !p.dataset.typed) {
