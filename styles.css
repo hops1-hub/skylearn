@@ -463,3 +463,142 @@ footer span { color: var(--accent); }
   .icao-options { grid-template-columns: 1fr; }
   .icao-situation .text { font-size: 1.05rem; }
 }
+
+/* ==================== САМОЛЁТ ПРИ СМЕНЕ ТЕМЫ ==================== */
+.theme-plane {
+  position: fixed;
+  font-size: 3rem;
+  z-index: 9999;
+  pointer-events: none;
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--accent);
+  opacity: 0.95;
+  will-change: left, transform;
+}
+
+/* ==================== ПРОГРЕСС-БАР ЧТЕНИЯ ==================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  z-index: 9998;
+  transition: width .1s linear;
+}
+
+/* ==================== ПЛАВАЮЩИЕ САМОЛЁТИКИ НА ФОНЕ ==================== */
+.bg-planes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.bg-plane {
+  position: absolute;
+  font-size: 1.8rem;
+  color: var(--accent);
+  opacity: 0.04;
+  animation: flyAcross linear infinite;
+  will-change: left;
+}
+@keyframes flyAcross {
+  0% { left: -10vw; transform: rotate(8deg); }
+  50% { transform: rotate(8deg); }
+  100% { left: 110vw; transform: rotate(8deg); }
+}
+
+/* Контент выше фоновых самолётиков */
+nav, section, footer, #aircraftView {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== КНОПКА «НАВЕРХ» ==================== */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  color: #0a0e1a;
+  border: none;
+  font-size: 1.4rem;
+  font-weight: 900;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity .3s, transform .3s, box-shadow .3s;
+  box-shadow: 0 8px 24px rgba(56,189,248,0.4);
+  z-index: 9997;
+}
+.scroll-top-btn.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.scroll-top-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(56,189,248,0.6);
+}
+
+/* ==================== ПЛАВНОЕ ПЕРЕХОДНОЕ ЗАТМЕНИЕ ПРИ СМЕНЕ ТЕМЫ ==================== */
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease !important;
+}
+
+/* ==================== ПАРАЛЛАКС HERO ==================== */
+.hero-content {
+  transition: transform .15s ease-out;
+}
+
+/* ==================== МИГАНИЕ ЗВЁЗД (только тёмная тема) ==================== */
+html[data-theme="dark"] .hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 30% 40%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 50% 10%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 20% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 60% 90%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 75%, #fff, transparent);
+  background-size: 200% 200%;
+  opacity: 0.3;
+  animation: twinkle 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.5; }
+}
+
+/* ==================== КУРСОР-САМОЛЁТИК (опционально, только на десктопе) ==================== */
+@media (hover: hover) and (pointer: fine) {
+  .aircraft-card, .feature-card, .university-card {
+    cursor: pointer;
+  }
+}
+
+/* ==================== АДАПТИВ ==================== */
+@media (max-width: 768px) {
+  .theme-plane { font-size: 2.2rem; }
+  .bg-plane { display: none; }
+  .scroll-top-btn { bottom: 1.2rem; right: 1.2rem; width: 42px; height: 42px; }
+}
+
+/* Уважение к пользователям с prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .theme-plane, .bg-plane, .hero::after { animation: none !important; display: none !important; }
+  .scroll-progress { transition: none; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
