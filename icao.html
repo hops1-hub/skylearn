@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр фраз ICAO — SkyLearn</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('skylearn-theme') || 'dark'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<section class="page" id="icao">
+  <h2 class="section-title">Тренажёр фраз <span>ICAO</span></h2>
+  <p class="section-sub">Выбери стандартную фразу для каждой ситуации</p>
+  <div id="icaoGame" style="max-width:800px;margin:0 auto"></div>
+</section>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+</footer>
+
+<script src="common.js"></script>
+<script>
+const icaoData = [
+  {
+    situation: 'Вы готовы к взлёту. Как доложить диспетчеру?',
+    correct: 'Ready for departure',
+    wrong: ['Ready for takeoff', 'I want to take off', 'Request takeoff']
+  },
+  {
+    situation: 'Диспетчер сказал: «Cleared for takeoff». Что вы читаете в ответ?',
+    correct: 'Cleared for takeoff',
+    wrong: ['Roger', 'Taking off', 'Understood']
+  },
+  {
+    situation: 'Вы запрашиваете заход на посадку. Что говорите?',
+    correct: 'Request approach',
+    wrong: ['Land me now', 'I want to land', 'Give me the runway']
+  },
+  {
+    situation: 'Диспетчер разрешил посадку. Что вы читаете в ответ?',
+    correct: 'Cleared to land',
+    wrong: ['Landing now', 'I will land', 'Understood, landing']
+  },
+  {
+    situation: 'Диспетчер даёт указание занять исполнительный старт. Как он это скажет?',
+    correct: 'Line up and wait',
+    wrong: ['Line up and hold', 'Enter the runway', 'Proceed to runway']
+  },
+  {
+    situation: 'Вас не расслышали. Что вы говорите?',
+    correct: 'Say again',
+    wrong: ['Repeat please', 'Say that again', 'What did you say']
+  },
+  {
+    situation: 'Вы приняли сообщение и будете его выполнять. Что отвечаете?',
+    correct: 'Wilco',
+    wrong: ['Roger', 'OK', 'Understood']
+  },
+  {
+    situation: 'Вы набираете высоту до эшелона 350. Как доложить?',
+    correct: 'Climbing to flight level 350',
+    wrong: ['Climbing to 350', 'Going up to FL350', 'Rising to flight level 350']
+  },
+  {
+    situation: 'Вы снижаетесь до 5000 футов. Как доложить?',
+    correct: 'Descending to 5000 feet',
+    wrong: ['Going down to 5000', 'Descending to 5000 meters', 'Dropping to 5000']
+  },
+  {
+    situation: 'Вы установились на курсовом и глиссаде ILS. Что говорите?',
+    correct: 'Established on the ILS',
+    wrong: ['On the ILS approach', 'ILS captured', 'I am on ILS']
+  },
+  {
+    situation: 'Вы уходите на второй круг. Что говорите?',
+    correct: 'Going around',
+    wrong: ['Aborting landing', 'Trying again', 'Second approach']
+  },
+  {
+    situation: 'Вы не можете выполнить указание диспетчера. Что говорите?',
+    correct: 'Unable',
+    wrong: ['Negative', 'I cannot', 'No way']
+  }
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let idx = 0, score = 0;
+const game = document.getElementById('icaoGame');
+
+function render() {
+  if (idx >= icaoData.length) {
+    const percent = Math.round(score / icaoData.length * 100);
+    const msg = percent >= 85 ? '🏆 Отлично! Ты знаешь фразеологию ICAO.' :
+                percent >= 60 ? '👍 Неплохо! Ещё немного практики — и будет идеально.' :
+                                '📚 Стоит повторить стандартные фразы и попробовать снова.';
+    game.innerHTML = `
+      <div class="icao-situation">
+        <div class="label">Результат</div>
+        <div class="text">${score} из ${icaoData.length} (${percent}%)</div>
+      </div>
+      <p style="text-align:center;color:var(--muted);margin-bottom:1.5rem">${msg}</p>
+      <button class="icao-next show" onclick="restart()">Пройти заново →</button>
+    `;
+    return;
+  }
+
+  const item = icaoData[idx];
+  const options = shuffle([item.correct, ...item.wrong]);
+  const correctIdx = options.indexOf(item.correct);
+
+  game.innerHTML = `
+    <div class="icao-progress">Вопрос ${idx + 1} из ${icaoData.length} · Счёт: ${score}</div>
+    <div class="icao-situation">
+      <div class="label">Ситуация</div>
+      <div class="text">${item.situation}</div>
+    </div>
+    <div class="icao-options">
+      ${options.map((opt, i) => `<button class="icao-option" data-correct="${i === correctIdx}">${opt}</button>`).join('')}
+    </div>
+    <div class="icao-feedback" id="icaoFeedback"></div>
+    <button class="icao-next" id="icaoNext">Следующий вопрос →</button>
+  `;
+
+  game.querySelectorAll('.icao-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isCorrect = btn.dataset.correct === 'true';
+      game.querySelectorAll('.icao-option').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === 'true') b.classList.add('correct');
+      });
+      const feedback = document.getElementById('icaoFeedback');
+      if (isCorrect) {
+        score++;
+        feedback.style.color = '#22c55e';
+        feedback.textContent = '✓ Правильно!';
+      } else {
+        btn.classList.add('wrong');
+        feedback.style.color = '#ef4444';
+        feedback.textContent = '✗ Неверно. Правильный ответ: ' + item.correct;
+      }
+      document.getElementById('icaoNext').classList.add('show');
+    });
+  });
+
+  document.getElementById('icaoNext').addEventListener('click', () => {
+    idx++;
+    render();
+  });
+}
+
+function restart() {
+  idx = 0;
+  score = 0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
