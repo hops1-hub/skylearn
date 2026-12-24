@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог самолётов — SkyLearn</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('skylearn-theme') || 'dark'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<div id="mainView">
+  <section class="page" id="aircraft">
+    <h2 class="section-title">Каталог <span>самолётов</span></h2>
+    <p class="section-sub">Нажми «Подробнее» — откроется страница самолёта с фото и характеристиками</p>
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="Поиск: Boeing, Concorde, Россия…" autocomplete="off">
+    </div>
+    <p class="search-empty" id="searchEmpty" style="display:none">Ничего не найдено — попробуй другой запрос.</p>
+    <div class="aircraft-grid" id="aircraftGrid"></div>
+  </section>
+</div>
+
+<div id="aircraftView" style="display:none">
+  <a class="back-btn" href="aircraft.html">← Назад к каталогу</a>
+  <div class="aircraft-photo-wrap" id="detailPhotoWrap"></div>
+  <div class="aircraft-info">
+    <div class="aircraft-header">
+      <div style="font-size:3rem" id="detailEmoji"></div>
+      <div>
+        <h1 id="detailName"></h1>
+        <div class="country" id="detailCountry"></div>
+      </div>
+    </div>
+    <p class="desc" id="detailDesc"></p>
+    <div class="specs-grid" id="detailSpecs"></div>
+    <div class="detail-actions">
+      <a class="btn" href="aircraft.html">← Все самолёты</a>
+      <a class="btn btn-secondary" href="quiz.html">Пройти тест →</a>
+    </div>
+  </div>
+  <div id="similarBlock">
+    <h2 class="similar-title">Другие <span>самолёты</span></h2>
+    <div class="similar-grid" id="similarGrid"></div>
+  </div>
+</div>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+</footer>
+
+<script src="common.js"></script>
+<script src="aircraft-data.js"></script>
+<script>
+// ==================== RENDER CARDS ====================
+const grid = document.getElementById('aircraftGrid');
+const cardEls = [];
+
+aircraft.forEach((ac, idx) => {
+  const card = document.createElement('div');
+  card.className = 'aircraft-card';
+  card.style.animationDelay = (idx * 60) + 'ms';
+  card.innerHTML = `
+    <div class="aircraft-thumb">
+      ${makeAircraftSVG(ac)}
+      <img class="thumb-img" alt="${ac.name}">
+    </div>
+    <h3>${ac.name}</h3>
+    <div class="country">${ac.country}</div>
+    <p class="short">${ac.short}</p>
+    <button class="aircraft-btn">Подробнее →</button>
+  `;
+  card.querySelector('.aircraft-btn').addEventListener('click', () => {
+    window.location.hash = '#/aircraft/' + ac.slug;
+  });
+  grid.appendChild(card);
+  cardEls.push({ el: card, ac });
+
+  const img = card.querySelector('.thumb-img');
+  setTimeout(() => {
+    getWikipediaPhoto(ac, 600).then(url => loadPhoto(img, url, ac.name));
+  }, idx * 150);
+});
+
+// ==================== SEARCH ====================
+const searchInput = document.getElementById('searchInput');
+const searchEmpty = document.getElementById('searchEmpty');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  let visible = 0;
+  cardEls.forEach(({ el, ac }) => {
+    const hay = (ac.name + ' ' + ac.country + ' ' + ac.short + ' ' + ac.desc).toLowerCase();
+    const match = !q || hay.includes(q);
+    el.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  searchEmpty.style.display = visible ? 'none' : 'block';
+});
+
+// ==================== DETAIL PAGE ====================
+function showHome() {
+  document.getElementById('mainView').style.display = 'block';
+  document.getElementById('aircraftView').style.display = 'none';
+}
+
+function showAircraftPage(ac) {
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('aircraftView').style.display = 'block';
+
+  const wrap = document.getElementById('detailPhotoWrap');
+  wrap.innerHTML = makeAircraftSVG(ac, '-detail') + `<img id="detailPhoto" alt="${ac.name}">`;
+
+  getWikipediaPhoto(ac, 1200).then(url => {
+    const img = document.getElementById('detailPhoto');
+    if (img) loadPhoto(img, url, ac.name + ' (детально)');
+  });
+
+  document.getElementById('detailEmoji').textContent = ac.emoji;
+  document.getElementById('detailName').textContent = ac.name;
+  document.getElementById('detailCountry').textContent = ac.country;
+  document.getElementById('detailDesc').textContent = ac.desc;
+
+  document.getElementById('detailSpecs').innerHTML = ac.specs.map(s => `
+    <div class="spec-card">
+      <div class="label">${s.label}</div>
+      <div class="value">${s.value}</div>
+    </div>
+  `).join('');
+
+  const similar = aircraft.filter(a => a.slug !== ac.slug).slice(0, 4);
+  document.getElementById('similarGrid').innerHTML = similar.map(a => `
+    <div class="similar-card" onclick="window.location.hash='#/aircraft/${a.slug}'">
+      <div class="sim-emoji">${a.emoji}</div>
+      <div>
+        <div class="sim-name">${a.name}</div>
+        <div class="sim-country">${a.country}</div>
+      </div>
+    </div>
+  `).join('');
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function router() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#/aircraft/')) {
+    const slug = hash.replace('#/aircraft/', '');
+    const ac = aircraft.find(a => a.slug === slug);
+    if (ac) { showAircraftPage(ac); return; }
+  }
+  showHome();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+window.addEventListener('hashchange', router);
+router();
+</script>
+</body>
+</html>
