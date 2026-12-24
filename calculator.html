@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор дальности — SkyLearn</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('skylearn-theme') || 'dark'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<section class="page" id="calculator">
+  <h2 class="section-title">Калькулятор <span>дальности</span></h2>
+  <p class="section-sub">Выбери два города — узнаешь расстояние по большому кругу и какие самолёты его осилят</p>
+
+  <div class="calc-form">
+    <div class="calc-row">
+      <div>
+        <label class="calc-label" for="fromCity">Откуда</label>
+        <select class="calc-select" id="fromCity"></select>
+      </div>
+      <div>
+        <label class="calc-label" for="toCity">Куда</label>
+        <select class="calc-select" id="toCity"></select>
+      </div>
+    </div>
+    <button class="calc-btn" id="calcBtn">Рассчитать расстояние →</button>
+  </div>
+
+  <div class="calc-result" id="calcResult">
+    <div class="route" id="routeText"></div>
+    <div class="distance" id="distanceText"></div>
+    <div class="distance-unit">километров по большому кругу</div>
+  </div>
+
+  <div class="calc-aircraft-list" id="aircraftList" style="display:none"></div>
+</section>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+</footer>
+
+<script src="common.js"></script>
+<script src="aircraft-data.js"></script>
+<script>
+const cities = [
+  { name: 'Москва (Шереметьево)', lat: 55.9726, lon: 37.4146 },
+  { name: 'Санкт-Петербург (Пулково)', lat: 59.8003, lon: 30.2625 },
+  { name: 'Казань', lat: 55.6062, lon: 49.2787 },
+  { name: 'Сочи (Адлер)', lat: 43.4499, lon: 39.9566 },
+  { name: 'Екатеринбург (Кольцово)', lat: 56.7431, lon: 60.8027 },
+  { name: 'Новосибирск (Толмачёво)', lat: 55.0126, lon: 82.6507 },
+  { name: 'Красноярск (Емельяново)', lat: 56.1729, lon: 92.4933 },
+  { name: 'Иркутск', lat: 52.2680, lon: 104.3889 },
+  { name: 'Владивосток (Кневичи)', lat: 43.3990, lon: 132.1489 },
+  { name: 'Хабаровск', lat: 48.5280, lon: 135.1539 },
+  { name: 'Калининград (Храброво)', lat: 54.8900, lon: 20.5926 },
+  { name: 'Лондон (Хитроу)', lat: 51.4700, lon: -0.4543 },
+  { name: 'Париж (Шарль де Голль)', lat: 49.0097, lon: 2.5479 },
+  { name: 'Франкфурт', lat: 50.0379, lon: 8.5622 },
+  { name: 'Амстердам (Схипхол)', lat: 52.3105, lon: 4.7683 },
+  { name: 'Стамбул', lat: 41.2753, lon: 28.7519 },
+  { name: 'Дубай', lat: 25.2532, lon: 55.3657 },
+  { name: 'Нью-Йорк (JFK)', lat: 40.6413, lon: -73.7781 },
+  { name: 'Лос-Анджелес', lat: 33.9416, lon: -118.4085 },
+  { name: 'Токио (Нарита)', lat: 35.7647, lon: 140.3864 },
+  { name: 'Пекин', lat: 40.0799, lon: 116.6031 },
+  { name: 'Дели', lat: 28.5562, lon: 77.1000 },
+  { name: 'Сингапур (Чанги)', lat: 1.3644, lon: 103.9915 },
+  { name: 'Сидней', lat: -33.9399, lon: 151.1753 }
+];
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function getRange(ac) {
+  const spec = ac.specs.find(s => s.label === 'Дальность');
+  if (!spec) return 0;
+  const m = spec.value.replace(/\s/g, '').match(/\d+/);
+  return m ? parseInt(m[0]) : 0;
+}
+
+function getSpeed(ac) {
+  const spec = ac.specs.find(s => s.label === 'Крейсерская скорость');
+  if (!spec) return 800;
+  const m = spec.value.replace(/\s/g, '').match(/\d+/);
+  return m ? parseInt(m[0]) : 800;
+}
+
+const fromSel = document.getElementById('fromCity');
+const toSel = document.getElementById('toCity');
+
+cities.forEach((c, i) => {
+  fromSel.add(new Option(c.name, i));
+  toSel.add(new Option(c.name, i));
+});
+fromSel.value = 0;
+toSel.value = 5;
+
+const resultBox = document.getElementById('calcResult');
+const routeText = document.getElementById('routeText');
+const distanceText = document.getElementById('distanceText');
+const aircraftList = document.getElementById('aircraftList');
+
+document.getElementById('calcBtn').addEventListener('click', () => {
+  const fromIdx = parseInt(fromSel.value);
+  const toIdx = parseInt(toSel.value);
+  if (fromIdx === toIdx) { alert('Выберите разные города'); return; }
+
+  const from = cities[fromIdx];
+  const to = cities[toIdx];
+  const dist = haversine(from.lat, from.lon, to.lat, to.lon);
+
+  routeText.textContent = from.name + ' → ' + to.name;
+  distanceText.textContent = dist.toLocaleString('ru-RU');
+  resultBox.classList.add('show');
+
+  const sorted = [...aircraft].map(ac => ({ ac, range: getRange(ac) }))
+    .sort((a, b) => b.range - a.range);
+
+  aircraftList.innerHTML = sorted.map(({ ac, range }, i) => {
+    const can = range >= dist;
+    let rangeLine = 'Дальность: ' + range.toLocaleString('ru-RU') + ' км';
+    if (can) {
+      const speed = getSpeed(ac);
+      const totalMin = Math.round(dist / speed * 60);
+      const h = Math.floor(totalMin / 60);
+      const min = totalMin % 60;
+      rangeLine += ` · ⏱ ~${h} ч ${min} мин`;
+    }
+    const status = can ? '✓ Долетит' : `✗ Не хватает ${Math.round(dist - range).toLocaleString('ru-RU')} км`;
+    return `
+      <div class="calc-aircraft-row ${can ? 'can' : 'cannot'}" style="animation-delay:${i * 40}ms">
+        <div class="ac-emoji">${ac.emoji}</div>
+        <div class="ac-info">
+          <div class="ac-name">${ac.name}</div>
+          <div class="ac-range">${rangeLine}</div>
+        </div>
+        <div class="ac-status">${status}</div>
+      </div>
+    `;
+  }).join('');
+  aircraftList.style.display = 'block';
+});
+</script>
+</body>
+</html>
