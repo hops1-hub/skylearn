@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>История авиации — SkyLearn</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('skylearn-theme') || 'dark'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<section class="page" id="history">
+  <h2 class="section-title">История <span>гражданской авиации</span></h2>
+  <p class="section-sub">Ключевые события, которые сформировали современную авиацию</p>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+</footer>
+
+<script src="common.js"></script>
+<script>
+const timelineData = [
+  { year: '1903', title: 'Первый полёт братьев Райт', desc: '17 декабря 1903 года братья Райт совершили первый в истории управляемый полёт на самолёте с двигателем. Полёт длился 12 секунд, дальность — 36,5 метра.' },
+  { year: '1919', title: 'Первые международные авиалинии', desc: 'Открылись первые регулярные международные рейсы — между Лондоном и Парижем. Началась эра коммерческой гражданской авиации.' },
+  { year: '1930-е', title: 'Появление пассажирских лайнеров', desc: 'Douglas DC-3 и другие самолёты сделали авиаперевозки доступными. DC-3 стал первым лайнером, который приносил прибыль только за счёт перевозки пассажиров.' },
+  { year: '1947', title: 'Первый сверхзвуковой полёт', desc: 'Чак Йегер на Bell X-1 преодолел звуковой барьер. Это открыло путь к сверхзвуковой авиации, включая Concorde и Ту-144.' },
+  { year: '1958', title: 'Эра реактивной авиации', desc: 'Boeing 707 и Douglas DC-8 начали массовые реактивные перевозки. Время перелётов через Атлантику сократилось с суток до 8 часов.' },
+  { year: '1969', title: 'Первый полёт Boeing 747', desc: '«Джамбо Джет» — первый широкофюзеляжный лайнер. Сделал международные перелёты массовыми и доступными для среднего класса.' },
+  { year: '1976', title: 'Начало эксплуатации Concorde', desc: 'Сверхзвуковой Concorde начал коммерческие рейсы. Полёт Нью-Йорк — Лондон занимал 3,5 часа вместо 8.' },
+  { year: '1987', title: 'Airbus A320 — революция fly-by-wire', desc: 'Первый пассажирский самолёт с электродистанционной системой управления. Изменил подход к проектированию и управлению лайнерами.' },
+  { year: '2005', title: 'Airbus A380 — крупнейший лайнер', desc: 'Первый полёт самого большого пассажирского самолёта в истории. Двухпалубный гигант, символ инженерной мощи Европы.' },
+  { year: '2008', title: 'Sukhoi Superjet 100', desc: 'Первый российский пассажирский лайнер нового поколения. Символ возрождения отечественного гражданского авиастроения.' },
+];
+
+const timeline = document.getElementById('timeline');
+timelineData.forEach((item, i) => {
+  const el = document.createElement('div');
+  el.className = 'timeline-item';
+  el.style.animationDelay = (i * 80) + 'ms';
+  el.innerHTML = `<div class="timeline-year">${item.year}</div><h3>${item.title}</h3><p>${item.desc}</p>`;
+  timeline.appendChild(el);
+});
+</script>
+</body>
+</html>
