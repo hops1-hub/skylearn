@@ -58,14 +58,14 @@ nav {
   color: var(--accent); opacity: 0.05; top: 50%; left: 50%;
   transform: translate(-50%, -50%) rotate(-25deg); pointer-events: none;
 }
-.hero-content { position: relative; z-index: 1; max-width: 800px; }
+.hero-content { position: relative; z-index: 1; max-width: 800px; transition: transform .15s ease-out; }
 .hero h1 {
   font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900;
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text; margin-bottom: 1.5rem; line-height: 1.1;
 }
-.hero p { font-size: 1.2rem; color: var(--muted); margin-bottom: 2.5rem; }
+.hero p { font-size: 1.2rem; color: var(--muted); margin-bottom: 2.5rem; min-height: 1.6em; }
 .btn {
   display: inline-block; padding: 1rem 2.5rem;
   background: linear-gradient(135deg, #38bdf8, #0ea5e9);
@@ -240,14 +240,23 @@ section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
   transition: transform .3s, border-color .3s, background .4s;
   display: flex; flex-direction: column;
   animation: cardIn .5s ease both;
+  text-decoration: none; color: inherit; cursor: pointer;
 }
-.university-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+.university-card:visited { color: inherit; }
+.university-card:hover { transform: translateY(-5px); border-color: var(--accent); color: inherit; }
 .university-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
 .university-emoji { font-size: 2.2rem; }
 .university-card h3 { color: var(--accent); font-size: 1.25rem; line-height: 1.2; }
 .university-card .city { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
 .university-card .full { color: var(--muted); font-size: .85rem; margin-bottom: .9rem; }
 .university-card p.desc { color: var(--text); font-size: .92rem; margin-bottom: 1rem; flex-grow: 1; }
+.website-link {
+  display: inline-block; margin-top: 1rem; padding-top: .8rem;
+  border-top: 1px solid var(--border); width: 100%;
+  color: var(--accent); font-weight: 700; font-size: .9rem;
+  transition: color .3s;
+}
+.university-card:hover .website-link { color: var(--accent2); }
 
 .quiz-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; max-width: 700px; margin: 0 auto; transition: background .4s, border-color .4s; }
 .quiz-question { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--accent); }
@@ -271,197 +280,6 @@ footer span { color: var(--accent); }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(26px); }
   to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 768px) {
-  .nav-links { display: none; }
-  section { padding: 4rem 1.5rem; }
-  .page { padding-top: 6rem; }
-  .aircraft-photo-wrap { height: 280px; }
-  .aircraft-info h1 { font-size: 1.8rem; }
-  #aircraftView { padding: 6rem 1.5rem 3rem; }
-}
-
-/* Карточка вуза как ссылка */
-.university-card {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-}
-.university-card:visited { color: inherit; }
-.university-card:hover { color: inherit; }
-
-.website-link {
-  display: inline-block;
-  margin-top: 1rem;
-  padding-top: .8rem;
-  border-top: 1px solid var(--border);
-  width: 100%;
-  color: var(--accent);
-  font-weight: 700;
-  font-size: .9rem;
-  transition: color .3s;
-}
-.university-card:hover .website-link {
-  color: var(--accent2);
-}
-
-/* ===== Roadmap (pilot.html) ===== */
-.roadmap { position: relative; max-width: 900px; margin: 0 auto; }
-.roadmap::before {
-  content: ''; position: absolute; left: 32px; top: 0; bottom: 0;
-  width: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
-  border-radius: 3px;
-}
-.roadmap-step { position: relative; padding-left: 90px; margin-bottom: 2rem; }
-.roadmap-num {
-  position: absolute; left: 0; top: 0;
-  width: 66px; height: 66px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #0a0e1a; font-weight: 900; font-size: 1.6rem;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 0 5px var(--bg), 0 8px 24px rgba(56,189,248,0.4);
-  z-index: 2;
-}
-.roadmap-card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 16px; padding: 1.5rem 1.8rem;
-  transition: transform .3s, border-color .3s, background .4s;
-}
-.roadmap-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-.roadmap-card h3 { font-size: 1.35rem; color: var(--accent); margin-bottom: .6rem; }
-.roadmap-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .9rem; }
-.roadmap-meta .meta-item { color: var(--muted); }
-.roadmap-meta .meta-item strong { color: var(--accent2); font-weight: 700; }
-.roadmap-card p.desc { color: var(--text); margin-bottom: 1rem; line-height: 1.7; }
-.roadmap-details { list-style: none; }
-.roadmap-details li { padding: .35rem 0 .35rem 1.5rem; position: relative; color: var(--muted); font-size: .95rem; }
-.roadmap-details li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); }
-
-.pilot-total {
-  background: var(--card); border: 2px solid var(--accent);
-  border-radius: 16px; padding: 1.5rem 2rem; margin-top: 2rem;
-  text-align: center;
-}
-.pilot-total h3 { color: var(--accent); font-size: 1.4rem; margin-bottom: .5rem; }
-.pilot-total p { color: var(--muted); }
-.pilot-total .total-value { color: var(--accent2); font-weight: 800; font-size: 1.3rem; }
-
-/* ===== Calculator (calculator.html) ===== */
-.calc-form {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 20px; padding: 2rem; max-width: 700px; margin: 0 auto 2rem;
-}
-.calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
-.calc-label {
-  display: block; color: var(--muted); font-size: .85rem;
-  text-transform: uppercase; letter-spacing: 1px; margin-bottom: .4rem;
-}
-.calc-select {
-  width: 100%; padding: .9rem 1.2rem; border-radius: 12px;
-  border: 1px solid var(--border); background: var(--bg2); color: var(--text);
-  font-size: 1rem; font-family: inherit; outline: none; cursor: pointer;
-  transition: border-color .3s, box-shadow .3s;
-}
-.calc-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56,189,248,0.15); }
-.calc-btn {
-  width: 100%; padding: 1rem; border-radius: 50px;
-  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-  color: #0a0e1a; border: none; font-weight: 700; font-size: 1rem;
-  cursor: pointer; transition: transform .3s, box-shadow .3s;
-}
-.calc-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(56,189,248,0.4); }
-
-.calc-result {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 20px; padding: 2rem; max-width: 700px; margin: 0 auto 2rem;
-  text-align: center; display: none;
-}
-.calc-result.show { display: block; animation: fadeUp .5s ease; }
-.calc-result .route { font-size: 1.1rem; color: var(--muted); margin-bottom: .5rem; }
-.calc-result .distance {
-  font-size: 3rem; font-weight: 900;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text; line-height: 1.1;
-}
-.calc-result .distance-unit { color: var(--muted); font-size: 1rem; }
-
-.calc-aircraft-list { max-width: 900px; margin: 0 auto; }
-.calc-aircraft-row {
-  display: flex; align-items: center; gap: 1rem;
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 1rem 1.4rem; margin-bottom: .8rem;
-  transition: border-color .3s, background .4s;
-  animation: fadeUp .4s ease both;
-}
-.calc-aircraft-row.can { border-left: 4px solid #22c55e; }
-.calc-aircraft-row.cannot { border-left: 4px solid #ef4444; opacity: .7; }
-.calc-aircraft-row .ac-emoji { font-size: 1.8rem; }
-.calc-aircraft-row .ac-info { flex: 1; }
-.calc-aircraft-row .ac-name { font-weight: 700; color: var(--accent); }
-.calc-aircraft-row .ac-range { font-size: .85rem; color: var(--muted); }
-.calc-aircraft-row .ac-status { font-weight: 700; font-size: .9rem; white-space: nowrap; }
-.calc-aircraft-row.can .ac-status { color: #22c55e; }
-.calc-aircraft-row.cannot .ac-status { color: #ef4444; }
-
-/* ===== ICAO trainer (icao.html) ===== */
-.icao-situation {
-  background: linear-gradient(135deg, var(--card), var(--bg2));
-  border: 2px solid var(--accent);
-  border-radius: 20px; padding: 2rem; max-width: 800px; margin: 0 auto 2rem;
-  text-align: center;
-}
-.icao-situation .label {
-  color: var(--accent2); font-size: .85rem; text-transform: uppercase;
-  letter-spacing: 2px; margin-bottom: .8rem; font-weight: 700;
-}
-.icao-situation .text { font-size: 1.25rem; color: var(--text); font-weight: 600; line-height: 1.4; }
-.icao-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 800px; margin: 0 auto 1.5rem; }
-.icao-option {
-  background: var(--card); border: 2px solid var(--border);
-  border-radius: 14px; padding: 1.2rem 1.4rem;
-  cursor: pointer; transition: all .25s;
-  color: var(--text); text-align: left; font-size: 1rem; font-weight: 600;
-  font-family: inherit;
-}
-.icao-option:hover:not(:disabled) {
-  border-color: var(--accent); transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(56,189,248,0.2);
-}
-.icao-option:disabled { cursor: default; }
-.icao-option.correct { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #22c55e; }
-.icao-option.wrong { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; }
-.icao-feedback { text-align: center; font-weight: 600; min-height: 2rem; margin-bottom: 1rem; font-size: 1.05rem; }
-.icao-next {
-  display: block; margin: 0 auto; padding: 1rem 2.5rem; border-radius: 50px;
-  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-  color: #0a0e1a; border: none; font-weight: 700; font-size: 1rem;
-  cursor: pointer; transition: transform .3s, box-shadow .3s;
-  opacity: 0; pointer-events: none;
-}
-.icao-next.show { opacity: 1; pointer-events: auto; }
-.icao-next:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(56,189,248,0.4); }
-.icao-progress { text-align: center; color: var(--muted); margin-bottom: 1.5rem; font-size: .95rem; }
-
-/* Адаптив для меню (8 пунктов) */
-@media (max-width: 1100px) {
-  .nav-links { gap: 1rem; }
-  .nav-links a { font-size: .85rem; }
-}
-@media (max-width: 900px) {
-  .nav-links { display: none; }
-}
-
-@media (max-width: 600px) {
-  .roadmap::before { left: 24px; }
-  .roadmap-step { padding-left: 74px; }
-  .roadmap-num { width: 50px; height: 50px; font-size: 1.3rem; }
-  .roadmap-card { padding: 1.2rem; }
-  .calc-row { grid-template-columns: 1fr; }
-  .calc-result .distance { font-size: 2rem; }
-  .icao-options { grid-template-columns: 1fr; }
-  .icao-situation .text { font-size: 1.05rem; }
 }
 
 /* ==================== САМОЛЁТ ПРИ СМЕНЕ ТЕМЫ ==================== */
@@ -510,7 +328,6 @@ footer span { color: var(--accent); }
   100% { left: 110vw; transform: rotate(8deg); }
 }
 
-/* Контент выше фоновых самолётиков */
 nav, section, footer, #aircraftView {
   position: relative;
   z-index: 1;
@@ -547,17 +364,6 @@ nav, section, footer, #aircraftView {
   box-shadow: 0 12px 32px rgba(56,189,248,0.6);
 }
 
-/* ==================== ПЛАВНОЕ ПЕРЕХОДНОЕ ЗАТМЕНИЕ ПРИ СМЕНЕ ТЕМЫ ==================== */
-html.theme-transitioning,
-html.theme-transitioning * {
-  transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease !important;
-}
-
-/* ==================== ПАРАЛЛАКС HERO ==================== */
-.hero-content {
-  transition: transform .15s ease-out;
-}
-
 /* ==================== МИГАНИЕ ЗВЁЗД (только тёмная тема) ==================== */
 html[data-theme="dark"] .hero::after {
   content: '';
@@ -582,23 +388,33 @@ html[data-theme="dark"] .hero::after {
   50% { opacity: 0.5; }
 }
 
-/* ==================== КУРСОР-САМОЛЁТИК (опционально, только на десктопе) ==================== */
-@media (hover: hover) and (pointer: fine) {
-  .aircraft-card, .feature-card, .university-card {
-    cursor: pointer;
-  }
+/* ==================== ROADMAP (pilot.html) ==================== */
+.roadmap { position: relative; max-width: 900px; margin: 0 auto; }
+.roadmap::before {
+  content: ''; position: absolute; left: 32px; top: 0; bottom: 0;
+  width: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius: 3px;
 }
-
-/* ==================== АДАПТИВ ==================== */
-@media (max-width: 768px) {
-  .theme-plane { font-size: 2.2rem; }
-  .bg-plane { display: none; }
-  .scroll-top-btn { bottom: 1.2rem; right: 1.2rem; width: 42px; height: 42px; }
+.roadmap-step { position: relative; padding-left: 90px; margin-bottom: 2rem; }
+.roadmap-num {
+  position: absolute; left: 0; top: 0;
+  width: 66px; height: 66px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0a0e1a; font-weight: 900; font-size: 1.6rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 5px var(--bg), 0 8px 24px rgba(56,189,248,0.4);
+  z-index: 2;
 }
-
-/* Уважение к пользователям с prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  .theme-plane, .bg-plane, .hero::after { animation: none !important; display: none !important; }
-  .scroll-progress { transition: none; }
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+.roadmap-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.5rem 1.8rem;
+  transition: transform .3s, border-color .3s, background .4s;
 }
+.roadmap-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.roadmap-card h3 { font-size: 1.35rem; color: var(--accent); margin-bottom: .6rem; }
+.roadmap-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .9rem; }
+.roadmap-meta .meta-item { color: var(--muted); }
+.roadmap-meta .meta-item strong { color: var(--accent2); font-weight: 700; }
+.roadmap-card p.desc { color: var(--text); margin-bottom: 1rem; line-height: 1.7; }
+.roadmap-details { list-style: none; }
+.roadmap-details li { padding: .35rem 0 .35rem
