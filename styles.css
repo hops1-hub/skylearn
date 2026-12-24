@@ -281,3 +281,27 @@ footer span { color: var(--accent); }
   .aircraft-info h1 { font-size: 1.8rem; }
   #aircraftView { padding: 6rem 1.5rem 3rem; }
 }
+
+/* Карточка вуза как ссылка */
+.university-card {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.university-card:visited { color: inherit; }
+.university-card:hover { color: inherit; }
+
+.website-link {
+  display: inline-block;
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .9rem;
+  transition: color .3s;
+}
+.university-card:hover .website-link {
+  color: var(--accent2);
+}
