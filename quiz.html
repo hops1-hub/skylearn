@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест — SkyLearn</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('skylearn-theme') || 'dark'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<section class="page" id="quiz">
+  <h2 class="section-title">Проверь <span>себя</span></h2>
+  <p class="section-sub">Мини-тест по основам авиации</p>
+  <div class="quiz-box" id="quizBox"></div>
+</section>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+</footer>
+
+<script src="common.js"></script>
+<script>
+const quizData = [
+  { q: 'Кто совершил первый в истории управляемый полёт на самолёте?', options: ['Чарльз Линдберг', 'Братья Райт', 'А
