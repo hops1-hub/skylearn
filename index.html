@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyLearn — Авиация: самолёты, история, поступление</title>
+<meta name="description" content="Образовательный сайт по гражданской авиации: самолёты, история, материалы для поступления">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0e1a; --bg2: #111827; --card: #1a2238;
+    --accent: #38bdf8; --accent2: #f59e0b;
+    --text: #e2e8f0; --muted: #94a3b8; --border: #2d3748;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    overflow-x: hidden;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,14,26,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; cursor: pointer; }
+  .logo span { color: var(--accent2); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color .3s; font-size: .95rem; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 8rem 2rem 4rem;
+    background: radial-gradient(ellipse at top, #1e293b 0%, #0a0e1a 60%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '✈'; position: absolute; font-size: 40rem;
+    color: rgba(56,189,248,0.04); top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-25deg); pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900;
+    background: linear-gradient(135deg, #38bdf8, #f59e0b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 1.5rem; line-height: 1.1;
+  }
+  .hero p { font-size: 1.2rem; color: var(--muted); margin-bottom: 2.5rem; }
+  .btn {
+    display: inline-block; padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: #0a0e1a; text-decoration: none; border-radius: 50px;
+    font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+    transition: transform .3s, box-shadow .3s;
+    box-shadow: 0 10px 30px rgba(56,189,248,0.3);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(56,189,248,0.5); }
+  .btn-secondary { background: transparent; border: 1px solid var(--accent); color: var(--accent); box-shadow: none; }
+  .btn-secondary:hover { background: var(--accent); color: #0a0e1a; }
+
+  section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; text-align: center; }
+  .section-title span { color: var(--accent); }
+  .section-sub { text-align: center; color: var(--muted); margin-bottom: 3.5rem; font-size: 1.05rem; }
+
+  .aircraft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+  .aircraft-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.2rem;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .aircraft-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transition: transform .3s;
+  }
+  .aircraft-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 20px 40px rgba(56,189,248,0.15); }
+  .aircraft-card:hover::before { transform: scaleX(1); }
+
+  .aircraft-thumb {
+    position: relative; width: 100%; height: 180px;
+    border-radius: 12px; overflow: hidden;
+    margin-bottom: 1rem; background: #0f172a;
+  }
+  .aircraft-thumb svg, .aircraft-thumb .thumb-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .aircraft-thumb .thumb-img { object-fit: cover; display: none; opacity: 0; transition: opacity .5s; }
+  .aircraft-thumb .thumb-img.loaded { display: block; opacity: 1; }
+
+  .aircraft-card h3 { font-size: 1.3rem; margin-bottom: .3rem; color: var(--accent); }
+  .aircraft-card .country { color: var(--muted); font-size: .9rem; margin-bottom: .5rem; }
+  .aircraft-card .short { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; flex-grow: 1; }
+  .aircraft-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .7rem 1.5rem; width: 100%;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: #0a0e1a; border: none; border-radius: 50px;
+    font-weight: 700; cursor: pointer; transition: transform .3s, box-shadow .3s;
+    font-size: .95rem;
+  }
+  .aircraft-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56,189,248,0.4); }
+
+  #aircraftView { padding: 7rem 2rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+    padding: .7rem 1.5rem; border-radius: 50px; cursor: pointer;
+    font-size: .95rem; margin-bottom: 2rem; transition: all .3s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .aircraft-photo-wrap {
+    position: relative; width: 100%; height: 480px;
+    border-radius: 20px; overflow: hidden;
+    background: #0f172a; margin-bottom: 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .aircraft-photo-wrap svg, .aircraft-photo-wrap img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .aircraft-photo-wrap img { object-fit: cover; display: none; opacity: 0; transition: opacity .6s; }
+  .aircraft-photo-wrap img.loaded { display: block; opacity: 1; }
+
+  .aircraft-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .aircraft-info h1 { font-size: 2.5rem; color: var(--accent); line-height: 1.1; }
+  .aircraft-info .country { color: var(--muted); font-size: 1.1rem; margin-top: .3rem; }
+  .aircraft-info .desc { font-size: 1.1rem; line-height: 1.7; margin-bottom: 2.5rem; }
+
+  .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .spec-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1.2rem 1.5rem; border-radius: 12px; border-left: 3px solid var(--accent2);
+  }
+  .spec-card .label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .spec-card .value { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-top: .3rem; }
+
+  .detail-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+
+  .similar-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .similar-title span { color: var(--accent); }
+  .similar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .similar-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem; cursor: pointer;
+    transition: transform .3s, border-color .3s;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .similar-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .similar-card .sim-emoji { font-size: 2rem; }
+  .similar-card .sim-name { font-weight: 700; color: var(--accent); }
+  .similar-card .sim-country { font-size: .8rem; color: var(--muted); }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  .timeline-item { position: relative; padding: 1.5rem 0 1.5rem 2rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -2rem; top: 2rem;
+    width: 14px; height: 14px; background: var(--accent); border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--bg), 0 0 20px var(--accent);
+  }
+  .timeline-year {
+    display: inline-block; background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a; padding: .3rem 1rem; border-radius: 50px;
+    font-weight: 800; font-size: 1rem; margin-bottom: .5rem;
+  }
+  .timeline-item h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+  .timeline-item p { color: var(--muted); }
+
+  .study-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+  .study-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem 1.5rem;
+    transition: transform .3s, border-color .3s;
+  }
+  .study-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+  .study-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .study-card h3 { color: var(--accent); margin-bottom: .8rem; font-size: 1.2rem; }
+  .study-card p { color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+  .study-list { list-style: none; }
+  .study-list li { padding: .4rem 0 .4rem 1.5rem; position: relative; color: var(--text); font-size: .9rem; }
+  .study-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent2); }
+
+  .quiz-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; max-width: 700px; margin: 0 auto; }
+  .quiz-question { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--accent); }
+  .quiz-options { display: flex; flex-direction: column; gap: .8rem; margin-bottom: 1.5rem; }
+  .quiz-option {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.5rem; cursor: pointer; transition: all .3s;
+    color: var(--text); text-align: left; font-size: 1rem;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
+  .quiz-option.correct { background: rgba(34,197,94,0.2); border-color: #22c55e; }
+  .quiz-option.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+  .quiz-feedback { margin-bottom: 1rem; font-weight: 600; min-height: 1.5rem; }
+  .quiz-progress { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
+
+  footer { text-align: center; padding: 3rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+  footer span { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .aircraft-photo-wrap { height: 280px; }
+    .aircraft-info h1 { font-size: 1.8rem; }
+    #aircraftView { padding: 6rem 1.5rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="goHome()">✈ Sky<span>Learn</span></div>
+  <ul class="nav-links">
+    <li><a href="#aircraft">Самолёты</a></li>
+    <li><a href="#history">История</a></li>
+    <li><a href="#study">Поступление</a></li>
+    <li><a href="#quiz">Тест</a></li>
+  </ul>
+</nav>
+
+<div id="mainView">
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Изучай авиацию<br>с нуля до неба</h1>
+      <p>Самолёты, история гражданской авиации и материалы для поступления в авиационные учебные заведения — всё в одном месте.</p>
+      <a href="#aircraft" class="btn">Начать изучение →</a>
+    </div>
+  </section>
+
+  <section id="aircraft">
+    <h2 class="section-title">Каталог <span>самолётов</span></h2>
+    <p class="section-sub">Нажми «Подробнее» — откроется страница самолёта с фото и характеристиками</p>
+    <div class="aircraft-grid" id="aircraftGrid"></div>
+  </section>
+
+  <section id="history">
+    <h2 class="section-title">История <span>гражданской авиации</span></h2>
+    <p class="section-sub">Ключевые события, которые сформировали современную авиацию</p>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section id="study">
+    <h2 class="section-title">Что нужно для <span>поступления</span></h2>
+    <p class="section-sub">Основные предметы и навыки для авиационных специальностей</p>
+    <div class="study-grid">
+      <div class="study-card">
+        <div class="study-icon">📐</div>
+        <h3>Математика</h3>
+        <p>Базовый профильный уровень для всех авиационных специальностей.</p>
+        <ul class="study-list">
+          <li>Алгебра и начала анализа</li>
+          <li>Тригонометрия (важно для навигации)</li>
+          <li>Векторы и координаты</li>
+          <li>Производные и интегралы</li>
+        </ul>
+      </div>
+      <div class="study-card">
+        <div class="study-icon">⚛️</div>
+        <h3>Физика</h3>
+        <p>Основной предмет для пилотов и инженеров. Аэродинамика — это физика.</p>
+        <ul class="study-list">
+          <li>Механика и кинематика</li>
+          <li>Газы и термодинамика</li>
+          <li>Электричество и магнетизм</li>
+          <li>Основы аэродинамики</li>
+        </ul>
+      </div>
+      <div class="study-card">
+        <div class="study-icon">🇬🇧</div>
+        <h3>Английский язык</h3>
+        <p>Международный язык авиации — ICAO требует уровень не ниже 4.</p>
+        <ul class="study-list">
+          <li>Авиационная фразеология</li>
+          <li>Чтение технической документации</li>
+          <li>Аудирование радиопереговоров</li>
+          <li>Стандартные фразы ICAO</li>
+        </ul>
+      </div>
+      <div class="study-card">
+        <div class="study-icon">🧠</div>
+        <h3>Медицина и психология</h3>
+        <p>Профотбор — обязательный этап для пилотов и диспетчеров.</p>
+        <ul class="study-list">
+          <li>ВЛЭК — врачебно-лётная экспертиза</li>
+          <li>Психологическое тестирование</li>
+          <li>Проверка зрения и вестибулярного аппарата</li>
+          <li>Основы авиационной медицины</li>
+        </ul>
+      </div>
+      <div class="study-card">
+        <div class="study-icon">🛩️</div>
+        <h3>Начальная лётная подготовка</h3>
+        <p>Практика начинается в училище или аэроклубе.</p>
+        <ul class="study-list">
+          <li>Основы аэродинамики и динамики полёта</li>
+          <li>Воздушная навигация</li>
+          <li>Метеорология</li>
+          <li>Устройство воздушных судов</li>
+        </ul>
+      </div>
+      <div class="study-card">
+        <div class="study-icon">💻</div>
+        <h3>Информатика и техника</h3>
+        <p>Для инженеров и диспетчеров — цифровые системы и связь.</p>
+        <ul class="study-list">
+          <li>Основы программирования</li>
+          <li>Авиационные компьютерные системы</li>
+          <li>Радиотехника и связь</li>
+          <li>Системы управления полётами</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2 class="section-title">Проверь <span>себя</span></h2>
+    <p class="section-sub">Мини-тест по основам авиации</p>
+    <div class="quiz-box" id="quizBox"></div>
+  </section>
+</div>
+
+<div id="aircraftView" style="display:none">
+  <button class="back-btn" onclick="goHome()">← Назад к каталогу</button>
+  <div class="aircraft-photo-wrap" id="detailPhotoWrap"></div>
+  <div class="aircraft-info">
+    <div class="aircraft-header">
+      <div style="font-size:3rem" id="detailEmoji"></div>
+      <div>
+        <h1 id="detailName"></h1>
+        <div class="country" id="detailCountry"></div>
+      </div>
+    </div>
+    <p class="desc" id="detailDesc"></p>
+    <div class="specs-grid" id="detailSpecs"></div>
+    <div class="detail-actions">
+      <button class="btn" onclick="goHome()">← Все самолёты</button>
+      <button class="btn btn-secondary" onclick="goToQuiz()">Пройти тест →</button>
+    </div>
+  </div>
+  <div id="similarBlock">
+    <h2 class="similar-title">Другие <span>самолёты</span></h2>
+    <div class="similar-grid" id="similarGrid"></div>
+  </div>
+</div>
+
+<footer>
+  <p>✈ <span>SkyLearn</span> — образовательный проект по гражданской авиации</p>
+  <p style="margin-top:.5rem">Фото: Wikipedia (CC). Иллюстрации: авторские SVG.</p>
+</footer>
+
+<script>
+// ==================== AIRCRAFT DATA ====================
+const aircraft = [
+  {
+    slug: 'boeing-737', wiki: 'Boeing 737',
+    name: 'Boeing 737', emoji: '🛫', country: '🇺🇸 США',
+    short: 'Самый массовый узкофюзеляжный лайнер в мире',
+    desc: 'Boeing 737 — самый производимый пассажирский самолёт в истории авиации. С 1968 года выпущено более 11 000 машин. Используется на коротких и средних маршрутах по всему миру. Благодаря своей надёжности и экономичности стал основой флотов множества авиакомпаний.',
+    specs: [
+      { label: 'Длина', value: '39,5 м' }, { label: 'Размах крыла', value: '35,8 м' },
+      { label: 'Пассажиров', value: '162–189' }, { label: 'Дальность', value: '5 600 км' },
+      { label: 'Крейсерская скорость', value: '840 км/ч' }, { label: 'Первый полёт', value: '1967 г.' },
+    ],
+    svgConfig: {
+      body: 'M 130 210 Q 105 195 130 183 L 640 178 Q 675 176 695 182 L 710 192 Q 725 205 710 215 L 690 222 L 190 225 Q 155 225 130 210 Z',
+      tail: 'M 645 180 L 670 105 L 695 105 L 690 180 Z',
+      tailStripe: 'M 670 105 L 695 105 L 695 120 L 670 120 Z',
+      hStab: 'M 665 188 L 720 183 L 720 193 L 665 198 Z',
+      wing: 'M 380 180 L 520 180 L 580 250 L 440 250 Z',
+      engines: '<ellipse cx="450" cy="245" rx="42" ry="14" fill="#475569"/><ellipse cx="450" cy="245" rx="34" ry="11" fill="#1e293b"/><ellipse cx="450" cy="245" rx="18" ry="5" fill="#0a0e1a"/><ellipse cx="482" cy="243" rx="4" ry="3" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 155 188 L 175 185 L 178 198 L 152 201 Z" fill="#0a0e1a"/><path d="M 185 185 L 205 183 L 208 196 L 182 198 Z" fill="#0a0e1a"/>',
+      windowsFrom: 235, windowsTo: 620, windowsY: 195
+    }
+  },
+  {
+    slug: 'airbus-a320', wiki: 'Airbus A320 family',
+    name: 'Airbus A320', emoji: '🛬', country: '🇪🇺 Европа',
+    short: 'Европейский конкурент Boeing 737',
+    desc: 'Airbus A320 — семейство узкофюзеляжных самолётов, впервые применявшее электродистанционную систему управления (fly-by-wire). Один из самых популярных лайнеров мира. Модель A320neo с новыми двигателями стала бестселлером.',
+    specs: [
+      { label: 'Длина', value: '37,6 м' }, { label: 'Размах крыла', value: '35,8 м' },
+      { label: 'Пассажиров', value: '150–180' }, { label: 'Дальность', value: '6 100 км' },
+      { label: 'Крейсерская скорость', value: '840 км/ч' }, { label: 'Первый полёт', value: '1987 г.' },
+    ],
+    svgConfig: {
+      body: 'M 120 210 Q 95 195 120 182 L 650 178 Q 685 176 705 182 L 720 192 Q 735 205 720 215 L 700 222 L 180 226 Q 145 226 120 210 Z',
+      tail: 'M 655 180 L 680 100 L 710 100 L 700 180 Z',
+      tailStripe: 'M 680 100 L 710 100 L 710 115 L 680 115 Z',
+      hStab: 'M 675 188 L 730 183 L 730 193 L 675 198 Z',
+      wing: 'M 370 180 L 510 180 L 570 252 L 430 252 Z',
+      engines: '<ellipse cx="440" cy="247" rx="45" ry="15" fill="#475569"/><ellipse cx="440" cy="247" rx="36" ry="12" fill="#1e293b"/><ellipse cx="440" cy="247" rx="20" ry="6" fill="#0a0e1a"/><ellipse cx="474" cy="245" rx="4" ry="3" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 145 188 L 165 185 L 168 198 L 142 201 Z" fill="#0a0e1a"/><path d="M 175 185 L 195 183 L 198 196 L 172 198 Z" fill="#0a0e1a"/>',
+      windowsFrom: 225, windowsTo: 630, windowsY: 194
+    }
+  },
+  {
+    slug: 'boeing-777', wiki: 'Boeing 777',
+    name: 'Boeing 777', emoji: '✈️', country: '🇺🇸 США',
+    short: 'Дальнемагистральный широкофюзеляжный гигант',
+    desc: 'Boeing 777 — широкофюзеляжный лайнер для дальних магистралей. Известен как «Triple Seven». Один из первых самолётов, полностью спроектированных с помощью компьютерного моделирования (CAD). Способен летать через океаны без посадок.',
+    specs: [
+      { label: 'Длина', value: '63,7 м' }, { label: 'Размах крыла', value: '60,9 м' },
+      { label: 'Пассажиров', value: '350–396' }, { label: 'Дальность', value: '15 500 км' },
+      { label: 'Крейсерская скорость', value: '905 км/ч' }, { label: 'Первый полёт', value: '1994 г.' },
+    ],
+    svgConfig: {
+      body: 'M 110 215 Q 85 195 110 180 L 670 172 Q 710 170 730 178 L 750 192 Q 765 205 750 220 L 730 230 L 180 234 Q 145 234 110 215 Z',
+      tail: 'M 675 174 L 705 90 L 735 90 L 725 174 Z',
+      tailStripe: 'M 705 90 L 735 90 L 735 108 L 705 108 Z',
+      hStab: 'M 695 185 L 755 178 L 755 190 L 695 197 Z',
+      wing: 'M 360 175 L 500 175 L 570 260 L 415 260 Z',
+      engines: '<ellipse cx="420" cy="255" rx="52" ry="18" fill="#475569"/><ellipse cx="420" cy="255" rx="42" ry="14" fill="#1e293b"/><ellipse cx="420" cy="255" rx="24" ry="7" fill="#0a0e1a"/><ellipse cx="460" cy="252" rx="5" ry="4" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 135 185 L 160 180 L 163 195 L 130 200 Z" fill="#0a0e1a"/><path d="M 170 180 L 195 177 L 198 192 L 167 195 Z" fill="#0a0e1a"/>',
+      windowsFrom: 220, windowsTo: 640, windowsY: 190
+    }
+  },
+  {
+    slug: 'ssj-100', wiki: 'Sukhoi Superjet 100',
+    name: 'Sukhoi Superjet 100', emoji: '🛩️', country: '🇷🇺 Россия',
+    short: 'Российский региональный лайнер нового поколения',
+    desc: 'SSJ-100 — первый российский пассажирский самолёт, разработанный после распада СССР. Предназначен для региональных и ближнемагистральных линий. Оснащён французскими двигателями SaM146 и современной авионикой.',
+    specs: [
+      { label: 'Длина', value: '29,9 м' }, { label: 'Размах крыла', value: '27,8 м' },
+      { label: 'Пассажиров', value: '87–108' }, { label: 'Дальность', value: '4 578 км' },
+      { label: 'Крейсерская скорость', value: '830 км/ч' }, { label: 'Первый полёт', value: '2008 г.' },
+    ],
+    svgConfig: {
+      body: 'M 160 205 Q 135 190 160 178 L 630 175 Q 660 173 680 179 L 695 189 Q 710 202 695 212 L 675 219 L 210 222 Q 175 222 160 205 Z',
+      tail: 'M 635 177 L 660 108 L 685 108 L 680 177 Z',
+      tailStripe: 'M 660 108 L 685 108 L 685 122 L 660 122 Z',
+      hStab: 'M 655 185 L 705 180 L 705 190 L 655 195 Z',
+      wing: 'M 390 177 L 500 177 L 545 245 L 425 245 Z',
+      engines: '<ellipse cx="430" cy="240" rx="40" ry="13" fill="#475569"/><ellipse cx="430" cy="240" rx="32" ry="10" fill="#1e293b"/><ellipse cx="430" cy="240" rx="18" ry="5" fill="#0a0e1a"/><ellipse cx="460" cy="238" rx="4" ry="3" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 180 183 L 200 180 L 203 193 L 177 196 Z" fill="#0a0e1a"/><path d="M 210 180 L 230 178 L 233 191 L 207 193 Z" fill="#0a0e1a"/>',
+      windowsFrom: 250, windowsTo: 610, windowsY: 190
+    }
+  },
+  {
+    slug: 'concorde', wiki: 'Concorde',
+    name: 'Concorde', emoji: '🚀', country: '🇬🇧🇫🇷 Британия/Франция',
+    short: 'Сверхзвуковой пассажирский лайнер — легенда',
+    desc: 'Concorde — единственный в мире сверхзвуковой пассажирский самолёт, находившийся в коммерческой эксплуатации (1976–2003). Летал со скоростью 2 Маха, пересекал Атлантику за 3,5 часа. Символ технологического прорыва XX века.',
+    specs: [
+      { label: 'Длина', value: '61,7 м' }, { label: 'Размах крыла', value: '25,6 м' },
+      { label: 'Пассажиров', value: '92–128' }, { label: 'Дальность', value: '7 250 км' },
+      { label: 'Крейсерская скорость', value: '2 180 км/ч (2 Маха)' }, { label: 'Первый полёт', value: '1969 г.' },
+    ],
+    svgConfig: {
+      body: 'M 60 195 L 130 175 L 680 170 L 740 175 Q 760 195 740 215 L 680 220 L 150 222 L 100 210 Z',
+      tail: 'M 700 172 L 725 100 L 750 100 L 745 172 Z',
+      tailStripe: 'M 725 100 L 750 100 L 750 115 L 725 115 Z',
+      hStab: 'M 710 182 L 765 175 L 765 187 L 710 192 Z',
+      wing: 'M 400 175 L 340 285 L 660 285 Z',
+      engines: '<ellipse cx="500" cy="245" rx="36" ry="12" fill="#475569"/><ellipse cx="500" cy="245" rx="28" ry="9" fill="#1e293b"/><ellipse cx="500" cy="245" rx="14" ry="4" fill="#0a0e1a"/><ellipse cx="560" cy="245" rx="36" ry="12" fill="#475569"/><ellipse cx="560" cy="245" rx="28" ry="9" fill="#1e293b"/><ellipse cx="560" cy="245" rx="14" ry="4" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 100 185 L 125 180 L 128 193 L 95 196 Z" fill="#0a0e1a"/>',
+      windowsFrom: 190, windowsTo: 680, windowsY: 190
+    }
+  },
+  {
+    slug: 'airbus-a380', wiki: 'Airbus A380',
+    name: 'Airbus A380', emoji: '🌍', country: '🇪🇺 Европа',
+    short: 'Крупнейший пассажирский авиалайнер в истории',
+    desc: 'Airbus A380 — самый большой пассажирский самолёт в мире. Двухпалубный, способен перевозить до 850 пассажиров в плотной компоновке. Производился с 2005 по 2021 год.',
+    specs: [
+      { label: 'Длина', value: '72,7 м' }, { label: 'Размах крыла', value: '79,8 м' },
+      { label: 'Пассажиров', value: '525–853' }, { label: 'Дальность', value: '15 200 км' },
+      { label: 'Крейсерская скорость', value: '900 км/ч' }, { label: 'Первый полёт', value: '2005 г.' },
+    ],
+    svgConfig: {
+      body: 'M 100 200 Q 70 195 100 175 L 680 165 Q 720 163 745 172 L 765 188 Q 780 205 765 222 L 745 232 L 175 238 Q 135 235 100 200 Z',
+      tail: 'M 690 168 L 720 75 L 750 75 L 740 168 Z',
+      tailStripe: 'M 720 75 L 750 75 L 750 95 L 720 95 Z',
+      hStab: 'M 710 180 L 770 172 L 770 185 L 710 193 Z',
+      wing: 'M 340 168 L 480 168 L 555 270 L 400 270 Z',
+      engines: '<ellipse cx="400" cy="258" rx="46" ry="15" fill="#475569"/><ellipse cx="400" cy="258" rx="37" ry="12" fill="#1e293b"/><ellipse cx="400" cy="258" rx="21" ry="6" fill="#0a0e1a"/><ellipse cx="470" cy="258" rx="46" ry="15" fill="#475569"/><ellipse cx="470" cy="258" rx="37" ry="12" fill="#1e293b"/><ellipse cx="470" cy="258" rx="21" ry="6" fill="#0a0e1a"/>',
+      cockpit: '<path d="M 130 185 L 155 180 L 158 195 L 125 200 Z" fill="#0a0e1a"/><path d="M 130 205 L 155 200 L 158 213 L 125 218 Z" fill="#0a0e1a"/>',
+      windowsFrom: 210, windowsTo: 660, windowsY: 188,
+      windows2From: 210, windows2To: 660, windows2Y: 210
+    }
+  },
+];
+
+// ==================== SVG GENERATOR ====================
+function generateWindows(from, to, y, step) {
+  step = step || 22;
+  let out = '';
+  for (let x = from; x <= to; x += step) out += `<circle cx="${x}" cy="${y}" r="2.2"/>`;
+  return out;
+}
+
+function makeAircraftSVG(ac, idSuffix) {
+  idSuffix = idSuffix || '';
+  const id = (n) => `${n}-${ac.slug}${idSuffix}`;
+  const cfg = ac.svgConfig;
+  const windows1 = generateWindows(cfg.windowsFrom, cfg.windowsTo, cfg.windowsY);
+  const windows2 = cfg.windows2From ? generateWindows(cfg.windows2From, cfg.windows2To, cfg.windows2Y) : '';
+  return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${id('sky')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/>
+      </linearGradient>
+      <linearGradient id="${id('body')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/>
+      </linearGradient>
+      <linearGradient id="${id('wing')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0ea5e9"/>
+      </linearGradient>
+    </defs>
+    <rect width="800" height="400" fill="url(#${id('sky')})"/>
+    <g fill="#fff" opacity="0.5">
+      <circle cx="80" cy="50" r="1"/><circle cx="200" cy="30" r="0.8"/>
+      <circle cx="350" cy="20" r="0.6"/><circle cx="450" cy="45" r="1.1"/>
+      <circle cx="550" cy="75" r="0.8"/><circle cx="650" cy="60" r="0.9"/>
+      <circle cx="740" cy="30" r="0.7"/>
+    </g>
+    <ellipse cx="150" cy="340" rx="100" ry="20" fill="#fff" opacity="0.06"/>
+    <ellipse cx="620" cy="360" rx="130" ry="25" fill="#fff" opacity="0.05"/>
+    <path d="${cfg.body}" fill="url(#${id('body')})"/>
+    <path d="${cfg.tail}" fill="url(#${id('wing')})"/>
+    <path d="${cfg.tailStripe}" fill="#f59e0b"/>
+    <path d="${cfg.hStab}" fill="url(#${id('wing')})"/>
+    <path d="${cfg.wing}" fill="url(#${id('wing')})"/>
+    ${cfg.engines}
+    ${cfg.cockpit}
+    <g fill="#0a0e1a" opacity="0.75">${windows1}${windows2}</g>
+  </svg>`;
+}
+
+// ==================== WIKIPEDIA PHOTO LOADER ====================
+const photoCache = {};
+
+async function getWikipediaPhoto(wikiTitle, size = 800) {
+  const key = wikiTitle + '@' + size;
+  if (photoCache[key] !== undefined) return photoCache[key];
+  try {
+    const params = new URLSearchParams({
+      action: 'query',
+      prop: 'pageimages',
+      titles: wikiTitle,
+      pithumbsize: size,
+      format: 'json',
+      origin: '*'
+    });
+    const res = await fetch('https://en.wikipedia.org/w/api.php?' + params.toString());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const pages = data.query?.pages || {};
+    const page = Object.values(pages)[0];
+    const url = page?.thumbnail?.source || null;
+    photoCache[key] = url;
+    return url;
+  } catch (e) {
+    console.warn('Wikipedia photo failed for', wikiTitle, e);
+    photoCache[key] = null;
+    return null;
+  }
+}
+
+function loadPhoto(imgEl, url) {
+  if (!url) return;
+  imgEl.classList.remove('loaded');
+  imgEl.onload = () => imgEl.classList.add('loaded');
+  imgEl.onerror = () => imgEl.classList.remove('loaded');
+  imgEl.src = url;
+}
+
+// ==================== RENDER CARDS ====================
+const grid = document.getElementById('aircraftGrid');
+aircraft.forEach((ac) => {
+  const card = document.createElement('div');
+  card.className = 'aircraft-card';
+  card.innerHTML = `
+    <div class="aircraft-thumb">
+      ${makeAircraftSVG(ac)}
+      <img class="thumb-img" alt="${ac.name}">
+    </div>
+    <h3>${ac.name}</h3>
+    <div class="country">${ac.country}</div>
+    <p class="short">${ac.short}</p>
+    <button class="aircraft-btn">Подробнее →</button>
+  `;
+  card.querySelector('.aircraft-btn').addEventListener('click', () => {
+    window.location.hash = '#/aircraft/' + ac.slug;
+  });
+  grid.appendChild(card);
+
+  // Async load real photo — shows over SVG if succeeds
+  const img = card.querySelector('.thumb-img');
+  getWikipediaPhoto(ac.wiki, 600).then(url => loadPhoto(img, url));
+});
+
+// ==================== TIMELINE ====================
+const timelineData = [
+  { year: '1903', title: 'Первый полёт братьев Райт', desc: '17 декабря 1903 года братья Райт совершили первый в истории управляемый полёт на самолёте с двигателем. Полёт длился 12 секунд, дальность — 36,5 метра.' },
+  { year: '1919', title: 'Первые международные авиалинии', desc: 'Открылись первые регулярные международные рейсы — между Лондоном и Парижем. Началась эра коммерческой гражданской авиации.' },
+  { year: '1930-е', title: 'Появление пассажирских лайнеров', desc: 'Douglas DC-3 и другие самолёты сделали авиаперевозки доступными. DC-3 стал первым лайнером, который приносил прибыль только за счёт перевозки пассажиров.' },
+  { year: '1947', title: 'Первый сверхзвуковой полёт', desc: 'Чак Йегер на Bell X-1 преодолел звуковой барьер. Это открыло путь к сверхзвуковой авиации, включая Concorde и Ту-144.' },
+  { year: '1958', title: 'Эра реактивной авиации', desc: 'Boeing 707 и Douglas DC-8 начали массовые реактивные перевозки. Время перелётов через Атлантику сократилось с суток до 8 часов.' },
+  { year: '1969', title: 'Первый полёт Boeing 747', desc: '«Джамбо Джет» — первый широкофюзеляжный лайнер. Сделал международные перелёты массовыми и доступными для среднего класса.' },
+  { year: '1976', title: 'Начало эксплуатации Concorde', desc: 'Сверхзвуковой Concorde начал коммерческие рейсы. Полёт Нью-Йорк — Лондон занимал 3,5 часа вместо 8.' },
+  { year: '1987', title: 'Airbus A320 — революция fly-by-wire', desc: 'Первый пассажирский самолёт с электродистанционной системой управления. Изменил подход к проектированию и управлению лайнерами.' },
+  { year: '2005', title: 'Airbus A380 — крупнейший лайнер', desc: 'Первый полёт самого большого пассажирского самолёта в истории. Двухпалубный гигант, символ инженерной мощи Европы.' },
+  { year: '2008', title: 'Sukhoi Superjet 100', desc: 'Первый российский пассажирский лайнер нового поколения. Символ возрождения отечественного гражданского авиастроения.' },
+];
+
+const timeline = document.getElementById('timeline');
+timelineData.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'timeline-item';
+  el.innerHTML = `<div class="timeline-year">${item.year}</div><h3>${item.title}</h3><p>${item.desc}</p>`;
+  timeline.appendChild(el);
+});
+
+// ==================== QUIZ ====================
+const quizData = [
+  { q: 'Кто совершил первый в истории управляемый полёт на самолёте?', options: ['Чарльз Линдберг', 'Братья Райт', 'Амелия Эрхарт', 'Чак Йегер'], correct: 1 },
+  { q: 'Какой самолёт считается самым массовым пассажирским лайнером в истории?', options: ['Airbus A380', 'Boeing 747', 'Boeing 737', 'Concorde'], correct: 2 },
+  { q: 'Что означает термин «fly-by-wire»?', options: ['Полёт по проводам', 'Электродистанционная система управления', 'Система связи с диспетчером', 'Тип навигации'], correct: 1 },
+  { q: 'Какой самолёт был единственным сверхзвуковым пассажирским лайнером в коммерческой эксплуатации?', options: ['Ту-144', 'Concorde', 'Boeing 777', 'Airbus A380'], correct: 1 },
+  { q: 'Какая скорость соответствует числу Маха 1?', options: ['Около 500 км/ч', 'Около 800 км/ч', 'Около 1200 км/ч на уровне моря', 'Около 2000 км/ч'], correct: 2 },
+  { q: 'Какой самолёт является крупнейшим пассажирским лайнером в истории?', options: ['Boeing 747', 'Airbus A380', 'Boeing 777X', 'Sukhoi Superjet 100'], correct: 1 },
+  { q: 'Какой уровень английского языка по ICAO — минимально допустимый для пилотов?', options: ['Уровень 2', 'Уровень 4', 'Уровень 6', 'Уровень 1'], correct: 1 },
+  { q: 'В каком году совершил первый полёт Boeing 747?', options: ['1958', '1969', '1976', '1987'], correct: 1 },
+];
+
+let quizIndex = 0, quizScore = 0;
+const quizBox = document.getElementById('quizBox');
+
+function renderQuiz() {
+  if (quizIndex >= quizData.length) {
+    const percent = Math.round((quizScore / quizData.length) * 100);
+    let msg = percent >= 85 ? '🏆 Отлично! Ты готов к поступлению!' :
+              percent >= 60 ? '👍 Неплохо! Ещё немного подготовки — и всё получится.' :
+                              '📚 Стоит повторить материал и попробовать снова.';
+    quizBox.innerHTML = `
+      <div class="quiz-question">Результат: ${quizScore} из ${quizData.length} (${percent}%)</div>
+      <p style="margin-bottom:1.5rem;color:var(--muted)">${msg}</p>
+      <button class="btn" onclick="restartQuiz()">Пройти заново</button>
+    `;
+    return;
+  }
+  const q = quizData[quizIndex];
+  quizBox.innerHTML = `
+    <div class="quiz-progress">Вопрос ${quizIndex + 1} из ${quizData.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  const q = quizData[quizIndex];
+  const buttons = document.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById('quizFeedback');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  if (chosen === q.correct) {
+    quizScore++;
+    feedback.style.color = '#22c55e';
+    feedback.textContent = '✓ Правильно!';
+  } else {
+    feedback.style.color = '#ef4444';
+    feedback.textContent = '✗ Неверно. Правильный ответ: ' + q.options[q.correct];
+  }
+  setTimeout(() => { quizIndex++; renderQuiz(); }, 1600);
+}
+
+function restartQuiz() { quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+// ==================== ROUTING ====================
+function showHome() {
+  document.getElementById('mainView').style.display = 'block';
+  document.getElementById('aircraftView').style.display = 'none';
+}
+
+function goHome() {
+  if (window.location.hash.startsWith('#/')) window.location.hash = '#/';
+  showHome();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToQuiz() {
+  goHome();
+  setTimeout(() => document.getElementById('quiz')?.scrollIntoView({ behavior: 'smooth' }), 250);
+}
+
+function showAircraftPage(ac) {
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('aircraftView').style.display = 'block';
+
+  const wrap = document.getElementById('detailPhotoWrap');
+  wrap.innerHTML = makeAircraftSVG(ac, '-detail') + `<img id="detailPhoto" alt="${ac.name}">`;
+
+  getWikipediaPhoto(ac.wiki, 1200).then(url => {
+    const img = document.getElementById('detailPhoto');
+    if (img) loadPhoto(img, url);
+  });
+
+  document.getElementById('detailEmoji').textContent = ac.emoji;
+  document.getElementById('detailName').textContent = ac.name;
+  document.getElementById('detailCountry').textContent = ac.country;
+  document.getElementById('detailDesc').textContent = ac.desc;
+
+  document.getElementById('detailSpecs').innerHTML = ac.specs.map(s => `
+    <div class="spec-card">
+      <div class="label">${s.label}</div>
+      <div class="value">${s.value}</div>
+    </div>
+  `).join('');
+
+  const similar = aircraft.filter(a => a.slug !== ac.slug).slice(0, 4);
+  document.getElementById('similarGrid').innerHTML = similar.map(a => `
+    <div class="similar-card" onclick="window.location.hash='#/aircraft/${a.slug}'">
+      <div class="sim-emoji">${a.emoji}</div>
+      <div>
+        <div class="sim-name">${a.name}</div>
+        <div class="sim-country">${a.country}</div>
+      </div>
+    </div>
+  `).join('');
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function router() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#/aircraft/')) {
+    const slug = hash.replace('#/aircraft/', '');
+    const ac = aircraft.find(a => a.slug === slug);
+    if (ac) { showAircraftPage(ac); return; }
+  }
+  const wasDetail = document.getElementById('aircraftView').style.display !== 'none';
+  showHome();
+  if (hash && !hash.startsWith('#/') && hash.length > 1) {
+    setTimeout(() => {
+      const el = document.querySelector(hash);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, wasDetail ? 150 : 0);
+  } else if (wasDetail) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+window.addEventListener('hashchange', router);
+router();
+
+document.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const id = this.getAttribute('href').slice(1);
+    if (!id) return;
+    if (document.getElementById('aircraftView').style.display !== 'none') {
+      showHome();
+      window.location.hash = '#' + id;
+    }
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 50);
+  });
+});
+</script>
+</body>
+</html>
