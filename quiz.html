@@ -24,4 +24,65 @@
 <script src="common.js"></script>
 <script>
 const quizData = [
-  { q: 'Кто совершил первый в истории управляемый полёт на самолёте?', options: ['Чарльз Линдберг', 'Братья Райт', 'А
+  { q: 'Кто совершил первый в истории управляемый полёт на самолёте?', options: ['Чарльз Линдберг', 'Братья Райт', 'Амелия Эрхарт', 'Чак Йегер'], correct: 1 },
+  { q: 'Какой самолёт считается самым массовым пассажирским лайнером в истории?', options: ['Airbus A380', 'Boeing 747', 'Boeing 737', 'Concorde'], correct: 2 },
+  { q: 'Что означает термин «fly-by-wire»?', options: ['Полёт по проводам', 'Электродистанционная система управления', 'Система связи с диспетчером', 'Тип навигации'], correct: 1 },
+  { q: 'Какой самолёт был единственным сверхзвуковым пассажирским лайнером в коммерческой эксплуатации?', options: ['Ту-144', 'Concorde', 'Boeing 777', 'Airbus A380'], correct: 1 },
+  { q: 'Какая скорость соответствует числу Маха 1?', options: ['Около 500 км/ч', 'Около 800 км/ч', 'Около 1200 км/ч на уровне моря', 'Около 2000 км/ч'], correct: 2 },
+  { q: 'Какой самолёт является крупнейшим пассажирским лайнером в истории?', options: ['Boeing 747', 'Airbus A380', 'Boeing 777X', 'Sukhoi Superjet 100'], correct: 1 },
+  { q: 'Какой уровень английского языка по ICAO — минимально допустимый для пилотов?', options: ['Уровень 2', 'Уровень 4', 'Уровень 6', 'Уровень 1'], correct: 1 },
+  { q: 'В каком году совершил первый полёт Boeing 747?', options: ['1958', '1969', '1976', '1987'], correct: 1 },
+];
+
+let quizIndex = 0, quizScore = 0;
+const quizBox = document.getElementById('quizBox');
+
+function renderQuiz() {
+  if (quizIndex >= quizData.length) {
+    const percent = Math.round((quizScore / quizData.length) * 100);
+    let msg = percent >= 85 ? '🏆 Отлично! Ты готов к поступлению!' :
+              percent >= 60 ? '👍 Неплохо! Ещё немного подготовки — и всё получится.' :
+                              '📚 Стоит повторить материал и попробовать снова.';
+    quizBox.innerHTML = `
+      <div class="quiz-question">Результат: ${quizScore} из ${quizData.length} (${percent}%)</div>
+      <p style="margin-bottom:1.5rem;color:var(--muted)">${msg}</p>
+      <button class="btn" onclick="restartQuiz()">Пройти заново</button>
+    `;
+    return;
+  }
+  const q = quizData[quizIndex];
+  quizBox.innerHTML = `
+    <div class="quiz-progress">Вопрос ${quizIndex + 1} из ${quizData.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  const q = quizData[quizIndex];
+  const buttons = document.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById('quizFeedback');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  if (chosen === q.correct) {
+    quizScore++;
+    feedback.style.color = '#22c55e';
+    feedback.textContent = '✓ Правильно!';
+  } else {
+    feedback.style.color = '#ef4444';
+    feedback.textContent = '✗ Неверно. Правильный ответ: ' + q.options[q.correct];
+  }
+  setTimeout(() => { quizIndex++; renderQuiz(); }, 1600);
+}
+
+function restartQuiz() { quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+</script>
+</body>
+</html>
