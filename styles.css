@@ -282,16 +282,23 @@ footer span { color: var(--accent); }
   to { opacity: 1; transform: none; }
 }
 
-/* ==================== САМОЛЁТ ПРИ СМЕНЕ ТЕМЫ ==================== */
+/* ==================== БОЛЬШОЙ САМОЛЁТ ПРИ СМЕНЕ ТЕМЫ ==================== */
 .theme-plane {
   position: fixed;
-  font-size: 3rem;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 9999;
   pointer-events: none;
   color: var(--accent);
-  text-shadow: 0 0 20px var(--accent);
-  opacity: 0.95;
-  will-change: left, transform;
+  will-change: transform;
+  filter: drop-shadow(0 0 30px var(--accent));
+}
+.theme-plane svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ==================== ПРОГРЕСС-БАР ЧТЕНИЯ ==================== */
@@ -306,7 +313,7 @@ footer span { color: var(--accent); }
   transition: width .1s linear;
 }
 
-/* ==================== ПЛАВАЮЩИЕ САМОЛЁТИКИ НА ФОНЕ ==================== */
+/* ==================== ПЛАВАЮЩИЕ САМОЛЁТИКИ ==================== */
 .bg-planes {
   position: fixed;
   inset: 0;
@@ -364,7 +371,7 @@ nav, section, footer, #aircraftView {
   box-shadow: 0 12px 32px rgba(56,189,248,0.6);
 }
 
-/* ==================== МИГАНИЕ ЗВЁЗД (только тёмная тема) ==================== */
+/* ==================== ЗВЁЗДЫ В HERO (тёмная тема) ==================== */
 html[data-theme="dark"] .hero::after {
   content: '';
   position: absolute;
@@ -523,6 +530,60 @@ html[data-theme="dark"] .hero::after {
 .icao-next:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(56,189,248,0.4); }
 .icao-progress { text-align: center; color: var(--muted); margin-bottom: 1.5rem; font-size: .95rem; }
 
+/* ==================== ❄️ СНЕГОПАД ==================== */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9996;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -30px;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255,255,255,0.8);
+  animation: snowFall linear infinite;
+  will-change: transform;
+  user-select: none;
+}
+@keyframes snowFall {
+  0% { transform: translate(0, -30px) rotate(0deg); }
+  100% { transform: translate(var(--drift, 0px), 110vh) rotate(360deg); }
+}
+
+/* ==================== ❄️ СНЕГ НА КНОПКАХ И КАРТОЧКАХ ==================== */
+.snow-cap {
+  position: absolute;
+  top: -3px;
+  left: 3px;
+  right: 3px;
+  height: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #e8f0ff 80%, #c8d8ff 100%);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 5;
+  transition: height .5s ease, opacity .5s ease;
+  box-shadow:
+    0 2px 6px rgba(0,0,0,0.15),
+    inset 0 -1px 0 rgba(180,200,230,0.4);
+  user-select: none;
+}
+.snow-cap:hover {
+  filter: brightness(1.1);
+  box-shadow:
+    0 2px 12px rgba(255,255,255,0.8),
+    inset 0 -1px 0 rgba(180,200,230,0.4);
+}
+.snow-cap.clearing {
+  animation: snowClearAnim .7s ease forwards;
+}
+@keyframes snowClearAnim {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(24px); opacity: 0; }
+}
+
 /* ==================== АДАПТИВ МЕНЮ ==================== */
 @media (max-width: 1100px) {
   .nav-links { gap: 1rem; }
@@ -537,9 +598,9 @@ html[data-theme="dark"] .hero::after {
   .aircraft-photo-wrap { height: 280px; }
   .aircraft-info h1 { font-size: 1.8rem; }
   #aircraftView { padding: 6rem 1.5rem 3rem; }
-  .theme-plane { font-size: 2.2rem; }
   .bg-plane { display: none; }
   .scroll-top-btn { bottom: 1.2rem; right: 1.2rem; width: 42px; height: 42px; }
+  .snowflake { font-size: 0.7rem !important; }
 }
 @media (max-width: 600px) {
   .roadmap::before { left: 24px; }
@@ -554,7 +615,7 @@ html[data-theme="dark"] .hero::after {
 
 /* ==================== PREFERS-REDUCED-MOTION ==================== */
 @media (prefers-reduced-motion: reduce) {
-  .theme-plane, .bg-plane, .hero::after { animation: none !important; display: none !important; }
+  .theme-plane, .bg-plane, .hero::after, .snowflake { animation: none !important; display: none !important; }
   .scroll-progress { transition: none; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
