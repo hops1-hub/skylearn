@@ -23,7 +23,7 @@
     </nav>
   `);
 
-  // ==================== THEME + САМОЛЁТ ====================
+  // ==================== THEME + БОЛЬШОЙ САМОЛЁТ ====================
   const themeBtn = document.getElementById('themeToggle');
 
   function applyTheme(t) {
@@ -38,24 +38,35 @@
   function flyPlaneAndSwitch(newTheme) {
     if (document.getElementById('themePlane')) return;
 
+    const fromLeft = Math.random() > 0.5;
+
     const plane = document.createElement('div');
     plane.id = 'themePlane';
     plane.className = 'theme-plane';
-    plane.innerHTML = '✈';
+    plane.innerHTML = `<svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <g fill="currentColor">
+        <path d="M950 250 C930 210, 900 205, 880 205 L200 195 C120 194, 60 210, 50 250 C60 290, 120 306, 200 305 L880 295 C900 295, 930 290, 950 250 Z"/>
+        <path d="M200 195 L160 60 L90 60 L100 195 Z" opacity="0.75"/>
+        <path d="M600 200 L450 195 L400 340 L550 340 Z" opacity="0.75"/>
+        <ellipse cx="500" cy="335" rx="35" ry="12" opacity="0.5"/>
+        <ellipse cx="440" cy="335" rx="35" ry="12" opacity="0.5"/>
+        <path d="M900 220 L840 215 L830 250 L910 255 Z" fill="#000" opacity="0.55"/>
+        <path d="M820 215 L780 212 L770 245 L825 250 Z" fill="#000" opacity="0.55"/>
+      </g>
+    </svg>`;
     document.body.appendChild(plane);
 
-    const fromLeft = Math.random() > 0.5;
-    plane.style.left = fromLeft ? '-15vw' : '115vw';
-    plane.style.top = (20 + Math.random() * 40) + 'vh';
+    plane.style.transform = fromLeft ? 'translateX(-110vw)' : 'translateX(110vw) scaleX(-1)';
 
     requestAnimationFrame(() => {
-      plane.style.transition = 'left 1.4s cubic-bezier(.4,0,.2,1), transform 1.4s ease';
-      plane.style.left = fromLeft ? '115vw' : '-15vw';
-      plane.style.transform = fromLeft ? 'rotate(-8deg)' : 'rotate(188deg)';
+      requestAnimationFrame(() => {
+        plane.style.transition = 'transform 3.4s cubic-bezier(.4,0,.2,1)';
+        plane.style.transform = fromLeft ? 'translateX(110vw)' : 'translateX(-110vw) scaleX(-1)';
+      });
     });
 
-    setTimeout(() => applyTheme(newTheme), 650);
-    setTimeout(() => plane.remove(), 1600);
+    setTimeout(() => applyTheme(newTheme), 1700);
+    setTimeout(() => plane.remove(), 3600);
   }
 
   if (themeBtn) {
@@ -98,7 +109,7 @@
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
 
-  // ==================== ПЛАВАЮЩИЕ САМОЛЁТИКИ НА ФОНЕ ====================
+  // ==================== ПЛАВАЮЩИЕ САМОЛЁТИКИ ====================
   if (!document.getElementById('bgPlanes')) {
     const bg = document.createElement('div');
     bg.id = 'bgPlanes';
@@ -148,4 +159,129 @@
       }, 18);
     }
   }
+
+  // ==================== ❄️ СНЕГОПАД ====================
+  if (!document.getElementById('snowfall')) {
+    const snowfall = document.createElement('div');
+    snowfall.id = 'snowfall';
+    snowfall.className = 'snowfall';
+    document.body.appendChild(snowfall);
+
+    for (let i = 0; i < 60; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = Math.random() * 100 + '%';
+      flake.style.animationDuration = (6 + Math.random() * 8) + 's';
+      flake.style.animationDelay = (-Math.random() * 12) + 's';
+      flake.style.fontSize = (0.5 + Math.random() * 1) + 'rem';
+      flake.style.opacity = 0.35 + Math.random() * 0.5;
+      flake.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      snowfall.appendChild(flake);
+    }
+  }
+
+  // ==================== ❄️ СНЕГ НА КНОПКАХ И КАРТОЧКАХ ====================
+  const capSelectors = [
+    '.btn', '.aircraft-btn', '.back-btn', '.calc-btn', '.calc-select',
+    '.quiz-option', '.icao-option', '.icao-next',
+    '.aircraft-card', '.feature-card', '.university-card', '.study-card',
+    '.roadmap-card', '.calc-aircraft-row', '.timeline-item',
+    '.theme-toggle', '.scroll-top-btn', '.logo'
+  ].join(', ');
+
+  function addSnowCaps() {
+    document.querySelectorAll(capSelectors).forEach(el => {
+      if (el._hasSnowCap) return;
+      el._hasSnowCap = true;
+
+      const cs = getComputedStyle(el);
+      if (cs.position === 'static') el.style.position = 'relative';
+
+      const cap = document.createElement('div');
+      cap.className = 'snow-cap';
+      cap.setAttribute('aria-hidden', 'true');
+
+      // Для theme-toggle и scroll-top не блокируем клики
+      if (el.classList.contains('theme-toggle') || el.classList.contains('scroll-top-btn')) {
+        cap.style.pointerEvents = 'none';
+      }
+
+      cap.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        el._snowLevel = 0;
+        el._snowClearedAt = Date.now();
+        cap.style.height = '0px';
+        cap.style.opacity = '0';
+        cap.classList.add('clearing');
+        setTimeout(() => cap.classList.remove('clearing'), 700);
+      });
+
+      el.appendChild(cap);
+      el._snowCap = cap;
+      el._snowLevel = 5 + Math.random() * 25;
+      el._snowClearedAt = 0;
+
+      const render = () => {
+        const h = Math.min(el._snowLevel * 0.16, 16);
+        cap.style.height = h + 'px';
+        cap.style.opacity = Math.min(el._snowLevel / 35, 1);
+      };
+      render();
+
+      // Нарастание снега
+      setInterval(() => {
+        if (Date.now() - el._snowClearedAt < 5000) return;
+        if (el._snowLevel < 100) {
+          el._snowLevel = Math.min(100, el._snowLevel + 1.2);
+          render();
+        }
+      }, 1200);
+    });
+  }
+
+  // ==================== ❄️ СНЕГ НА БУКВАХ (заголовки) ====================
+  function addTextSnow() {
+    document.querySelectorAll('.section-title, h3').forEach(el => {
+      if (el._hasTextSnow) return;
+      el._hasTextSnow = true;
+      el._textSnowLevel = 8 + Math.random() * 22;
+      el._textSnowClearedAt = 0;
+
+      const render = () => {
+        const h = Math.min(el._textSnowLevel * 0.055, 3.5);
+        if (h > 0.15) {
+          el.style.textShadow = `0 ${-h}px 0 rgba(255,255,255,0.95), 0 ${-h - 1}px 0 rgba(200,220,255,0.55), 0 0 3px rgba(255,255,255,0.35)`;
+        } else {
+          el.style.textShadow = '';
+        }
+      };
+
+      el.addEventListener('click', () => {
+        if (el._textSnowLevel > 15) {
+          el._textSnowLevel = 0;
+          el._textSnowClearedAt = Date.now();
+          render();
+        }
+      });
+
+      render();
+
+      setInterval(() => {
+        if (Date.now() - el._textSnowClearedAt < 4500) return;
+        if (el._textSnowLevel < 100) {
+          el._textSnowLevel += 1;
+          render();
+        }
+      }, 1200);
+    });
+  }
+
+  function initSnow() {
+    addSnowCaps();
+    addTextSnow();
+  }
+  setTimeout(initSnow, 300);
+  setInterval(initSnow, 2000);
 })();
